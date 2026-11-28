@@ -956,6 +956,75 @@ body.ios-gallery-viewer #slider .next {
   }
 }
 
+
+
+/* =========================
+   MINIMAL / VERY SUBTLE FULLSCREEN CONTROLS
+   ========================= */
+.arrow {
+  background: rgba(20, 20, 20, 0.035) !important;
+  color: rgba(225, 225, 225, 0.34) !important;
+  border: 1px solid rgba(220, 220, 220, 0.035) !important;
+  box-shadow: none !important;
+  opacity: 0.48;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  transition: opacity .2s ease, background .2s ease, color .2s ease !important;
+}
+
+.arrow:hover,
+.arrow:focus-visible {
+  background: rgba(20, 20, 20, 0.12) !important;
+  color: rgba(245, 245, 245, 0.62) !important;
+  opacity: 0.72;
+}
+
+.fullscreen-button {
+  background: rgba(20, 20, 20, 0.035) !important;
+  color: rgba(225, 225, 225, 0.34) !important;
+  border-color: rgba(220, 220, 220, 0.035) !important;
+  box-shadow: none !important;
+  opacity: 0.48;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  transition: opacity .2s ease, background .2s ease, color .2s ease !important;
+}
+
+.fullscreen-button:hover,
+.fullscreen-button:focus-visible {
+  background: rgba(20, 20, 20, 0.12) !important;
+  color: rgba(245, 245, 245, 0.62) !important;
+  opacity: 0.72;
+}
+
+.counter,
+.gallery-counter {
+  background: rgba(20, 20, 20, 0.055) !important;
+  color: rgba(225, 225, 225, 0.42) !important;
+  border: 1px solid rgba(220, 220, 220, 0.035) !important;
+  text-shadow: none !important;
+  box-shadow: none !important;
+  opacity: 0.52;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Keep controls subdued even while the gallery is fullscreen */
+#slider:fullscreen .arrow,
+#slider:fullscreen .fullscreen-button,
+#slider:fullscreen .counter,
+#slider:fullscreen .gallery-counter,
+body.ios-gallery-viewer #slider .arrow,
+body.ios-gallery-viewer #slider .fullscreen-button,
+body.ios-gallery-viewer #slider .counter,
+body.ios-gallery-viewer #slider .gallery-counter,
+.gallery.gallery-fullscreen-fallback .arrow,
+.gallery.gallery-fullscreen-fallback .fullscreen-button,
+.gallery.gallery-fullscreen-fallback .counter,
+.gallery.gallery-fullscreen-fallback .gallery-counter {
+  box-shadow: none !important;
+}
+
 </style>
 </head>
 

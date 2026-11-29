@@ -1176,7 +1176,7 @@ body.ios-gallery-viewer #slider .gallery-counter,
 
 <script>
 const YOUTUBE_PLAYLIST = [
-  "KZIxYD2LWCI",	// 1. Forever and Ever and Always - Ryan Mack
+   "KZIxYD2LWCI",	// 1. Forever and Ever and Always - Ryan Mack
   "sotnjcMeGdQ",	// 2. Lauren Spencer Smith - That Part
   "PsF5rZwx9eA",	// 3. A Thousand Years - Christina Perri
   "2Vv-BfVoq4g",	// 4. Ed Sheeran - Perfect
@@ -1226,6 +1226,13 @@ function previousSong() {
 
 function onYouTubeIframeAPIReady() {
   youtubePlayer = new YT.Player("youtubePlayer", {
+    /*
+      ใช้ YouTube domain ปกติ (ไม่ใช้ youtube-nocookie)
+      เพื่อให้ Chrome ส่งสถานะบัญชี/คุกกี้ YouTube ได้
+      ทั้งนี้ Premium จะทำงานได้เมื่อผู้ใช้ล็อกอินบัญชี Premium
+      ใน Chrome โปรไฟล์เดียวกัน และอนุญาต YouTube cookies
+    */
+    host: "https://www.youtube.com",
     height: "200",
     width: "200",
     videoId: YOUTUBE_VIDEO_ID,
@@ -1233,6 +1240,7 @@ function onYouTubeIframeAPIReady() {
       autoplay: 0,
       controls: 0,
       disablekb: 1,
+      enablejsapi: 1,
       fs: 0,
       playsinline: 1,
       rel: 0,
@@ -1361,7 +1369,7 @@ const HOME_URL =
    5000 = 5 วินาที
 ============================================== */
 
-const AUTO_SLIDE_TIME = 15000;
+const AUTO_SLIDE_TIME = 10000;
 
 
 /*

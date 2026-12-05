@@ -1077,7 +1077,7 @@ body.ios-gallery-viewer #slider .gallery-counter,
   </div>
 
   <div class="youtube-audio-player" aria-hidden="true">
-    <div id="youtubePlayer"></div>
+    <audio id="audioPlayer" preload="metadata"></audio>
   </div>
 
   <!-- =====================
@@ -1172,150 +1172,119 @@ body.ios-gallery-viewer #slider .gallery-counter,
 
 
 
-<script src="https://www.youtube.com/iframe_api"></script>
-
 <script>
-const YOUTUBE_PLAYLIST = [
-   "KZIxYD2LWCI",	// 1. Forever and Ever and Always - Ryan Mack
-  "sotnjcMeGdQ",	// 2. Lauren Spencer Smith - That Part
-  "PsF5rZwx9eA",	// 3. A Thousand Years - Christina Perri
-  "2Vv-BfVoq4g",	// 4. Ed Sheeran - Perfect
-  "GxldQ9eX2wo",    // 5. Stephen Sanchez - Until I Found You
-  "Trjrj_fQnIM",	// 6. Westlife - Beautiful in white
-  "2tHes1FQfwU",	// 7. Tenerife Sea – Ed Sheeran
-  "EkHTsc9PU2A",	// 8. I'm Yours – Jason Mraz
-  "LjhCEhWiKXk",	// 9. Just the Way You Are – Bruno Mars
-  "SPUJIbXN0WY",	// 10. Everything – Michael Bublé
-  "-BjZmE2gtdo",	// 11. Lover – Taylor Swift
-  "rGbCwDnYS6c",	// 12. ชีวิตคืออะไร? (Winter Is Coming)
-  "jbOTVZAm21M",	// 13. No One Else - ต่อจากนี้เพลงรักทุกเพลงจะเป็นของเธอเท่านั้น
-  "wKzNKFsneXQ",	// 14. วันที่นาฬิกาของเราหมุนไปพร้อมกัน - No One Else
-  "JUr5L16toTA",	// 15. fellow fellow - ยิ้มง่าย (Better Together)
-  "Nc-ozevTY1c",	// 16. Hers - ทีละน้อย (little by little)
-  "KjrkRDQ26u4",	// 17. No One Else - เหตุผลของการมีชีวิตอยู่ คือการได้พบกับเธอ
-  "Q-Wn9NgiLrI",	// 18. fellow fellow - ตามใจ
-  "wJex6piMxKA"		// 19. เชื้อไฟ - HUGO
-];
-let currentSongIndex = 0;
-const YOUTUBE_VIDEO_ID = YOUTUBE_PLAYLIST[currentSongIndex];
-let youtubePlayer;
-let musicPlaying = false;
-let youtubeReady = false;
+/* ==============================================
+   MP3 MUSIC PLAYER
+   วางไฟล์ MP3 ทั้ง 11 เพลงไว้โฟลเดอร์เดียวกับไฟล์ HTML
+   และตั้งชื่อ song01.mp3 ถึง song11.mp3
+============================================== */
 
+const MUSIC_PLAYLIST = [
+  "song01.mp3",
+  "song02.mp3",
+  "song03.mp3",
+  "song04.mp3",
+  "song05.mp3",
+  "song06.mp3",
+  "song07.mp3",
+  "song08.mp3",
+  "song09.mp3",
+  "song10.mp3",
+  "song11.mp3"
+];
+
+let currentSongIndex = 0;
+let musicPlaying = false;
+
+const audioPlayer = document.getElementById("audioPlayer");
 const musicButton = document.getElementById("musicButton");
 const prevSongButton = document.getElementById("prevSongButton");
 const nextSongButton = document.getElementById("nextSongButton");
 
-function playSongAt(index) {
-  if (!youtubeReady || !youtubePlayer) return;
+function updateMusicButton(message) {
+  if (message) {
+    musicButton.textContent = message;
+    return;
+  }
+  musicButton.textContent = musicPlaying
+    ? "❚❚ PAUSE MUSIC  " + (currentSongIndex + 1) + "/" + MUSIC_PLAYLIST.length
+    : "♪ PLAY MUSIC  " + (currentSongIndex + 1) + "/" + MUSIC_PLAYLIST.length;
+}
 
-  currentSongIndex =
-    (index + YOUTUBE_PLAYLIST.length) % YOUTUBE_PLAYLIST.length;
+function loadSongAt(index, shouldPlay = false) {
+  currentSongIndex = (index + MUSIC_PLAYLIST.length) % MUSIC_PLAYLIST.length;
+  audioPlayer.src = MUSIC_PLAYLIST[currentSongIndex];
+  audioPlayer.load();
+  musicPlaying = false;
+  updateMusicButton();
 
-  musicPlaying = true;
-  youtubePlayer.loadVideoById(YOUTUBE_PLAYLIST[currentSongIndex]);
+  if (shouldPlay) {
+    playCurrentSong();
+  }
+}
+
+async function playCurrentSong() {
+  try {
+    if (!audioPlayer.src) {
+      loadSongAt(currentSongIndex, false);
+    }
+    await audioPlayer.play();
+    musicPlaying = true;
+    updateMusicButton();
+  } catch (error) {
+    musicPlaying = false;
+    updateMusicButton("♪ TAP TO PLAY MUSIC");
+    console.error("MP3 playback error:", error);
+  }
+}
+
+function pauseCurrentSong() {
+  audioPlayer.pause();
+  musicPlaying = false;
+  updateMusicButton();
 }
 
 function nextSong() {
-  playSongAt(currentSongIndex + 1);
+  loadSongAt(currentSongIndex + 1, true);
 }
 
 function previousSong() {
-  playSongAt(currentSongIndex - 1);
+  loadSongAt(currentSongIndex - 1, true);
 }
 
-function onYouTubeIframeAPIReady() {
-  youtubePlayer = new YT.Player("youtubePlayer", {
-    /*
-      ใช้ YouTube domain ปกติ (ไม่ใช้ youtube-nocookie)
-      เพื่อให้ Chrome ส่งสถานะบัญชี/คุกกี้ YouTube ได้
-      ทั้งนี้ Premium จะทำงานได้เมื่อผู้ใช้ล็อกอินบัญชี Premium
-      ใน Chrome โปรไฟล์เดียวกัน และอนุญาต YouTube cookies
-    */
-    host: "https://www.youtube.com",
-    height: "200",
-    width: "200",
-    videoId: YOUTUBE_VIDEO_ID,
-    playerVars: {
-      autoplay: 0,
-      controls: 0,
-      disablekb: 1,
-      enablejsapi: 1,
-      fs: 0,
-      playsinline: 1,
-      rel: 0,
-      loop: 0,
-      origin: window.location.origin
-    },
-    events: {
-      onReady: function() {
-        youtubeReady = true;
-        musicButton.textContent = "♪ PLAY MUSIC  1/" + YOUTUBE_PLAYLIST.length;
-      },
-      onStateChange: function(event) {
-        if (event.data === YT.PlayerState.PLAYING) {
-          musicPlaying = true;
-          musicButton.textContent =
-            "❚❚ PAUSE MUSIC  " + (currentSongIndex + 1) + "/" + YOUTUBE_PLAYLIST.length;
-        }
-
-        if (event.data === YT.PlayerState.PAUSED) {
-          musicPlaying = false;
-          musicButton.textContent =
-            "♪ PLAY MUSIC  " + (currentSongIndex + 1) + "/" + YOUTUBE_PLAYLIST.length;
-        }
-
-        if (event.data === YT.PlayerState.ENDED) {
-          currentSongIndex =
-            (currentSongIndex + 1) % YOUTUBE_PLAYLIST.length;
-          musicPlaying = true;
-          youtubePlayer.loadVideoById(YOUTUBE_PLAYLIST[currentSongIndex]);
-        }
-      },
-      onError: function(event) {
-        musicPlaying = false;
-        musicButton.textContent = "MUSIC ERROR " + event.data;
-        console.error("YouTube Player Error:", event.data);
-      },
-      onAutoplayBlocked: function() {
-        musicPlaying = false;
-        musicButton.textContent = "♪ TAP TO PLAY MUSIC";
-      }
-    }
-  });
-}
-
-musicButton.addEventListener("click", function() {
-  if (!youtubeReady || !youtubePlayer) {
-    musicButton.textContent = "MUSIC LOADING...";
-    return;
-  }
-  if (musicPlaying) {
-    youtubePlayer.pauseVideo();
+musicButton.addEventListener("click", function () {
+  if (musicPlaying && !audioPlayer.paused) {
+    pauseCurrentSong();
   } else {
-    youtubePlayer.playVideo();
+    playCurrentSong();
   }
 });
 
-if (prevSongButton) {
-  prevSongButton.addEventListener("click", function() {
-    if (!youtubeReady || !youtubePlayer) {
-      musicButton.textContent = "MUSIC LOADING...";
-      return;
-    }
-    previousSong();
-  });
-}
+prevSongButton.addEventListener("click", previousSong);
+nextSongButton.addEventListener("click", nextSong);
 
-if (nextSongButton) {
-  nextSongButton.addEventListener("click", function() {
-    if (!youtubeReady || !youtubePlayer) {
-      musicButton.textContent = "MUSIC LOADING...";
-      return;
-    }
-    nextSong();
-  });
-}
+audioPlayer.addEventListener("play", function () {
+  musicPlaying = true;
+  updateMusicButton();
+});
+
+audioPlayer.addEventListener("pause", function () {
+  musicPlaying = false;
+  updateMusicButton();
+});
+
+audioPlayer.addEventListener("ended", function () {
+  nextSong();
+});
+
+audioPlayer.addEventListener("error", function () {
+  musicPlaying = false;
+  updateMusicButton("MP3 FILE NOT FOUND");
+  console.error("Unable to load MP3:", MUSIC_PLAYLIST[currentSongIndex]);
+});
+
+/* เตรียมเพลงแรกไว้ แต่ไม่เล่นเองจนกว่าผู้ใช้กดปุ่ม */
+loadSongAt(0, false);
 </script>
 
 <script>
@@ -1350,47 +1319,8 @@ const images = [
   "BP17.JPG",
   "BP18.JPG",
   "BP19.JPG",
-  "BP20.JPG",
-  
-  "BP21.JPG",
-  "BP22.JPG",
-  "BP23.JPG",
-  "BP24.JPG",
-  "BP25.JPG",
-  
-  "BP26.JPG",
-  "BP27.JPG",
-  "BP28.JPG",
-  "BP29.JPG",
-  "BP30.JPG",
-  
-  "BP31.JPG",
-  "BP32.JPG",
-  "BP33.JPG",
-  "BP34.JPG",
-  "BP35.JPG",
+  "BP20.JPG"
 
-  "BP36.JPG",
-  "BP37.JPG",
-  "BP38.JPG",
-  "BP39.JPG",
-  "BP40.JPG",
-  
-  "BP41.JPG",
-  "BP42.JPG",
-  "BP43.JPG",
-  "BP44.JPG",
-  "BP45.JPG",
-
-  "BP46.JPG",
-  "BP47.JPG",
-  "BP48.JPG",
-  "BP49.JPG",
-  "BP50.JPG",
-  
-  "BP51.JPG",
-  "BP52.JPG",
-  "BP53.JPG"
 ];
 
 
@@ -1408,7 +1338,7 @@ const HOME_URL =
    5000 = 5 วินาที
 ============================================== */
 
-const AUTO_SLIDE_TIME = 20000;
+const AUTO_SLIDE_TIME = 10000;
 
 
 /*
